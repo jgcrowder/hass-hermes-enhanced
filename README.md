@@ -220,6 +220,7 @@ Copy `custom_components/hermes/` into `<HA config>/custom_components/hermes_conv
 | Reasoning effort (optional) | (empty) | Only needed if you want to specify a reasoning/thinking level that's different than your default reasoning level in Hermes.
 | Model | `hermes-agent` | Allows you to specify a model that's different than your default Hermes model. Leave blank or specify 'hermes-agent' to use your default Hermes model. |
 | Timeout (s) | `60` | Raise to 90+ if Hermes runs heavy tool chains |
+| Session change | `never` | `never` ties the Hermes session id to the device id, `daily` adds the current date, `each_time` adds the current datetime |
 | System prompt | (default supplied) | Editable later via the integration's options |
 
 Setup hits `/v1/models` on the bridge to verify reachability; if it can't connect you'll see "Could not reach the Hermes bridge." If the bridge answers 401, setup shows "The bridge requires an API key, or the key was rejected." — fill in the API key field (on the Hermes host the key is `API_SERVER_KEY` in `~/.hermes/.env`).
@@ -246,6 +247,7 @@ Settings → Devices & services → Hermes Conversation → **Configure** to twe
 - **Model** — leave blank or use `hermes-agent` to use your default Hermes model. Otherwise specify a specific model to use.
 - **Provider** - leave blank for specify your provider (e.g. opencode-go) if you plan to change the model.
 - **Reasoning effort** - leave blank to use your default Hermes reasoning/thinking level or choose one of the options.
+- **Session change** — `never` keeps one Hermes session per device (`voice-<device_id>`); `daily` makes it `voice-<device_id>-<YYYYMMDD>`; `each_time` makes it `voice-<device_id>-<YYYYMMDD-HHMMSS-UUUUUU>`.
 - **API key** — only for bridges that require auth; leave empty otherwise.
 - **Timeout** — raise if you see "Hermes took too long to respond."
 - **System prompt** — change personality / output guidance.
@@ -254,7 +256,7 @@ Settings → Devices & services → Hermes Conversation → **Configure** to twe
 
 History is kept per HA `conversation_id`, capped at 10 user/assistant exchanges. A new conversation_id (timeout, fresh wake, restart) starts fresh history. Up to 50 active conversations are tracked in an LRU cache; older ones are evicted automatically. The full history is shipped on every request — the bridge builds a transcript and feeds it to Hermes so follow-ups have context.
 
-Voice requests from a satellite also carry `X-Hermes-Session-Id: voice-<device_id>`, so each Home Assistant voice device keeps its own Hermes thread across wakes (kitchen and bedroom don't share context). Requests with no device id (typed chat, older HA cores) send no session header and the bridge uses its default. This only takes effect when whatever sits between HA and Hermes forwards the header to the Hermes API server (a bridge that ignores it just behaves as before), and Hermes only honors it when `API_SERVER_KEY` is set on the gateway.
+Voice requests from a satellite also carry `X-Hermes-Session-Id: voice-<device_id>` (or a date/datetime-suffixed variant depending on the **Session change** option), so each Home Assistant voice device keeps its own Hermes thread across wakes (kitchen and bedroom don't share context). Requests with no device id (typed chat, older HA cores) send no session header and the bridge uses its default. This only takes effect when whatever sits between HA and Hermes forwards the header to the Hermes API server (a bridge that ignores it just behaves as before), and Hermes only honors it when `API_SERVER_KEY` is set on the gateway.
 
 ## Troubleshooting
 

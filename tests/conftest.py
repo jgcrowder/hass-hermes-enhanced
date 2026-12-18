@@ -85,7 +85,12 @@ def _install_stubs() -> None:
     )
     _module("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
     _module("homeassistant.util.ulid", ulid_now=lambda: "01TESTULID")
-    _module("homeassistant.util", ulid=sys.modules["homeassistant.util.ulid"])
+    dt = _module("homeassistant.util.dt", now=None)
+    _module(
+        "homeassistant.util",
+        ulid=sys.modules["homeassistant.util.ulid"],
+        dt=dt,
+    )
 
 
 _install_stubs()

@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import intent
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 from homeassistant.util import ulid as ulid_util
 
 from .const import (
@@ -24,11 +25,13 @@ from .const import (
     CONF_MODEL,
     CONF_PROVIDER,
     CONF_REASONING_EFFORT,
+    CONF_SESSION_CHANGE,
     CONF_SYSTEM_PROMPT,
     CONF_TIMEOUT,
     CONF_URL,
     DEFAULT_MODEL,
     DEFAULT_REASONING_EFFORT,
+    DEFAULT_SESSION_CHANGE,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_TIMEOUT,
     MAX_HISTORY_EXCHANGES,
@@ -102,6 +105,9 @@ class HermesConversationEntity(conversation.ConversationEntity):
             or ""
         ).strip().lower()
         provider = str(self._entry.options.get(CONF_PROVIDER, "") or "").strip()
+        session_change = self._entry.options.get(
+            CONF_SESSION_CHANGE, DEFAULT_SESSION_CHANGE
+        )
 
         conversation_id = user_input.conversation_id or ulid_util.ulid_now()
         history = self._get_history(conversation_id)
@@ -127,7 +133,9 @@ class HermesConversationEntity(conversation.ConversationEntity):
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
-        voice_session_id = voice_session_id_for(getattr(user_input, "device_id", None))
+        voice_session_id = voice_session_id_for(
+            getattr(user_input, "device_id", None), session_change
+        )
         if voice_session_id:
             headers[SESSION_ID_HEADER] = voice_session_id
         session = async_get_clientsession(self.hass)
@@ -170,7 +178,9 @@ class HermesConversationEntity(conversation.ConversationEntity):
         )
 
 
-def voice_session_id_for(device_id: str | None) -> str | None:
+def voice_session_id_for(
+    device_id: str | None, session_change: str = DEFAULT_SESSION_CHANGE
+) -> str | None:
     """Session id for a satellite's own thread, or None to use the bridge default.
 
     Device ids from Home Assistant are hex strings; anything else (missing,
@@ -182,7 +192,13 @@ def voice_session_id_for(device_id: str | None) -> str | None:
     device_id = device_id.strip()
     if not device_id or len(device_id) > 128 or not _DEVICE_ID_RE.fullmatch(device_id):
         return None
-    return f"{VOICE_SESSION_PREFIX}{device_id}"
+
+    base = f"{VOICE_SESSION_PREFIX}{device_id}"
+    if session_change == "daily":
+        return f"{base}-{dt_util.now().strftime('%Y%m%d')}"
+    if session_change == "each_time":
+        return f"{base}-{dt_util.now().strftime('%Y%m%d-%H%M%S-%f')}"
+    return base
 
 
 def _extract_reply(data: dict[str, Any]) -> str:

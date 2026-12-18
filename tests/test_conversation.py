@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
@@ -39,11 +40,15 @@ class _FakeSession:
         )
 
 
-def _entity(api_key: str = "") -> tuple[conv.HermesConversationEntity, _FakeSession]:
+def _entity(
+    api_key: str = "", **options
+) -> tuple[conv.HermesConversationEntity, _FakeSession]:
+    opts = {"api_key": api_key} if api_key else {}
+    opts.update(options)
     entry = SimpleNamespace(
         entry_id="entry1",
         data={"url": "http://bridge.local:8645/"},
-        options={"api_key": api_key} if api_key else {},
+        options=opts,
     )
     entity = conv.HermesConversationEntity(entry)
     session = _FakeSession()
@@ -73,6 +78,50 @@ def _run(entity, **kwargs):
 )
 def test_voice_session_id_for(device_id, expected):
     assert conv.voice_session_id_for(device_id) == expected
+
+
+def test_voice_session_id_for_daily(monkeypatch):
+    monkeypatch.setattr(
+        conv.dt_util, "now", lambda: datetime(2025, 12, 17, 9, 30, 45)
+    )
+    assert conv.voice_session_id_for("satA", "daily") == "voice-satA-20251217"
+
+
+def test_voice_session_id_for_each_time(monkeypatch):
+    monkeypatch.setattr(
+        conv.dt_util, "now", lambda: datetime(2025, 12, 17, 9, 30, 45, 123456)
+    )
+    assert (
+        conv.voice_session_id_for("satA", "each_time")
+        == "voice-satA-20251217-093045-123456"
+    )
+
+
+def test_daily_session_header_reflects_date(monkeypatch):
+    monkeypatch.setattr(
+        conv.dt_util, "now", lambda: datetime(2025, 12, 17, 9, 30, 45)
+    )
+    entity, session = _entity(session_change="daily")
+    _run(entity, text="hi", device_id="satA")
+    assert session.calls[0]["headers"][SESSION_ID_HEADER] == "voice-satA-20251217"
+
+
+def test_each_time_session_header_changes(monkeypatch):
+    times = iter(
+        [
+            datetime(2025, 12, 17, 9, 30, 45, 1),
+            datetime(2025, 12, 17, 9, 30, 45, 2),
+        ]
+    )
+    monkeypatch.setattr(conv.dt_util, "now", lambda: next(times))
+    entity, session = _entity(session_change="each_time")
+    _run(entity, text="hi", device_id="satA")
+    _run(entity, text="hi", device_id="satA")
+    ids = [c["headers"][SESSION_ID_HEADER] for c in session.calls]
+    assert ids == [
+        "voice-satA-20251217-093045-000001",
+        "voice-satA-20251217-093045-000002",
+    ]
 
 
 def test_voice_request_sends_device_session_header():

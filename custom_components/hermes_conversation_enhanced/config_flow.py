@@ -17,17 +17,20 @@ from .const import (
     CONF_MODEL,
     CONF_PROVIDER,
     CONF_REASONING_EFFORT,
+    CONF_SESSION_CHANGE,
     CONF_SYSTEM_PROMPT,
     CONF_TIMEOUT,
     CONF_URL,
     DEFAULT_MODEL,
     DEFAULT_REASONING_EFFORT,
+    DEFAULT_SESSION_CHANGE,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_TIMEOUT,
     DEFAULT_URL,
     DOMAIN,
     MODELS_PATH,
     REASONING_EFFORT_OPTIONS,
+    SESSION_CHANGE_OPTIONS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -100,6 +103,9 @@ class HermesConfigFlow(ConfigFlow, domain=DOMAIN):
                             CONF_REASONING_EFFORT, DEFAULT_REASONING_EFFORT
                         ),
                         CONF_PROVIDER: user_input.get(CONF_PROVIDER, "").strip(),
+                        CONF_SESSION_CHANGE: user_input.get(
+                            CONF_SESSION_CHANGE, DEFAULT_SESSION_CHANGE
+                        ),
                     },
                 )
 
@@ -112,6 +118,9 @@ class HermesConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(
                     CONF_REASONING_EFFORT, default=DEFAULT_REASONING_EFFORT
                 ): vol.In(REASONING_EFFORT_OPTIONS),
+                vol.Optional(
+                    CONF_SESSION_CHANGE, default=DEFAULT_SESSION_CHANGE
+                ): vol.In(SESSION_CHANGE_OPTIONS),
                 vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): vol.All(
                     vol.Coerce(int), vol.Range(min=5, max=600)
                 ),
@@ -149,6 +158,12 @@ class HermesOptionsFlow(OptionsFlow):
                         CONF_REASONING_EFFORT, DEFAULT_REASONING_EFFORT
                     ),
                 ): vol.In(REASONING_EFFORT_OPTIONS),
+                vol.Optional(
+                    CONF_SESSION_CHANGE,
+                    default=current.get(
+                        CONF_SESSION_CHANGE, DEFAULT_SESSION_CHANGE
+                    ),
+                ): vol.In(SESSION_CHANGE_OPTIONS),
                 vol.Optional(
                     CONF_TIMEOUT, default=current.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
                 ): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),

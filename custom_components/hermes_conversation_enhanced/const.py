@@ -11,6 +11,7 @@ CONF_API_KEY = "api_key"
 CONF_SYSTEM_PROMPT = "system_prompt"
 CONF_REASONING_EFFORT = "reasoning_effort"
 CONF_PROVIDER = "provider"
+CONF_SESSION_CHANGE = "session_change"
 
 DEFAULT_URL = "http://192.168.1.100:8645"
 DEFAULT_TIMEOUT = 60
@@ -40,6 +41,12 @@ REASONING_EFFORT_OPTIONS = [
     "max",
     "ultra",
 ]
+
+# How often the per-device Hermes session id changes:
+# never = tied to device id only, daily = device id + date,
+# each_time = device id + current datetime.
+DEFAULT_SESSION_CHANGE = "never"
+SESSION_CHANGE_OPTIONS = ["never", "daily", "each_time"]
 
 MAX_HISTORY_EXCHANGES = 10
 MAX_TRACKED_CONVERSATIONS = 50
