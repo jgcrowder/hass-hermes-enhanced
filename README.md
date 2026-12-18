@@ -1,6 +1,6 @@
 # Hermes Conversation for Home Assistant
 
-A custom Home Assistant integration that registers [Hermes Agent](https://github.com/NousResearch/hermes-agent) as a conversation agent. Drop it into your existing Voice Assistant pipeline (Voice PE, mobile app, chat panel) and Hermes provides the brains while HA keeps doing STT and TTS.
+A custom Home Assistant integration that registers [Hermes Agent](https://github.com/NousResearch/hermes-agent) as a conversation agent. Drop it into your existing Voice Assistant pipeline (Voice PE, mobile app, chat panel) and Hermes provides the brains while HA keeps doing STT and TTS.  This is a fork of sj-unit72's Hermes Conversation integration and my version provides a couple of additional options such as model name and reasoning effort.
 
 ## What you get
 
