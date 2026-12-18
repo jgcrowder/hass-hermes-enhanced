@@ -284,9 +284,9 @@ systemctl --user disable --now hermes-bridge
 
 HA integration:
 
-1. Settings → Devices & services → Hermes Conversation → Delete.
+1. Settings → Devices & services → Hermes Conversation Enhanced → Delete.
 2. Re-point your pipeline's Conversation agent at "Home Assistant" (or another agent) so voice keeps working.
-3. (Optional) HACS → Hermes Conversation → Remove.
+3. (Optional) HACS → Hermes Conversation Enhanced → Remove.
 
 ## License
 
