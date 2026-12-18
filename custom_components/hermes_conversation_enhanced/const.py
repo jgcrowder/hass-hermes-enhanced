@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-DOMAIN = "hermes"
+DOMAIN = "hermes_conversation_enhanced"
 
 CONF_URL = "url"
 CONF_TIMEOUT = "timeout"
 CONF_MODEL = "model"
 CONF_API_KEY = "api_key"
 CONF_SYSTEM_PROMPT = "system_prompt"
+CONF_REASONING_EFFORT = "reasoning_effort"
+CONF_PROVIDER = "provider"
 
 DEFAULT_URL = "http://192.168.1.100:8645"
 DEFAULT_TIMEOUT = 60
@@ -22,6 +24,22 @@ DEFAULT_SYSTEM_PROMPT = (
     "executes the actions deterministically and guards against redundant commands. "
     "Just reply conversationally."
 )
+
+
+# Blank = do not send model_options (Hermes' own config decides the effort).
+DEFAULT_REASONING_EFFORT = ""
+# Values the Hermes API server accepts in model_options.reasoning_effort.
+REASONING_EFFORT_OPTIONS = [
+    "",
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+    "ultra",
+]
 
 MAX_HISTORY_EXCHANGES = 10
 MAX_TRACKED_CONVERSATIONS = 50

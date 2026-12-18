@@ -1,6 +1,6 @@
 """Minimal Home Assistant stubs so the integration imports without HA installed.
 
-Only the names custom_components.hermes actually touches are provided. The
+Only the names custom_components.hermes_conversation_enhanced actually touches are provided. The
 stubs are installed into sys.modules before the integration is imported.
 """
 

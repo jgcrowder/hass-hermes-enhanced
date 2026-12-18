@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.hermes import conversation as conv
-from custom_components.hermes.const import SESSION_ID_HEADER
+from custom_components.hermes_conversation_enhanced import conversation as conv
+from custom_components.hermes_conversation_enhanced.const import SESSION_ID_HEADER
 
 
 class _FakeResponse:

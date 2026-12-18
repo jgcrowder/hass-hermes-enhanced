@@ -2,14 +2,16 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Hermes",
+        "title": "Connect to Hermes Conversation Enhanced",
         "description": "Point this at the Hermes voice bridge running on your network.",
         "data": {
           "url": "Bridge URL",
           "api_key": "API key (optional)",
           "model": "Model name",
           "timeout": "Request timeout (seconds)",
-          "system_prompt": "System prompt"
+          "system_prompt": "System prompt",
+          "reasoning_effort": "Reasoning effort (blank = Hermes default)",
+          "provider": "Provider (optional, blank = Hermes default)"
         }
       }
     },
@@ -24,12 +26,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Hermes options",
+        "title": "Hermes Conversation Enhanced options",
         "data": {
           "model": "Model name",
           "timeout": "Request timeout (seconds)",
           "api_key": "API key (optional)",
-          "system_prompt": "System prompt"
+          "system_prompt": "System prompt",
+          "reasoning_effort": "Reasoning effort (blank = Hermes default)",
+          "provider": "Provider (optional, blank = Hermes default)"
         }
       }
     }

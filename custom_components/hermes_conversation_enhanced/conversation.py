@@ -22,14 +22,18 @@ from .const import (
     CHAT_COMPLETIONS_PATH,
     CONF_API_KEY,
     CONF_MODEL,
+    CONF_PROVIDER,
+    CONF_REASONING_EFFORT,
     CONF_SYSTEM_PROMPT,
     CONF_TIMEOUT,
     CONF_URL,
     DEFAULT_MODEL,
+    DEFAULT_REASONING_EFFORT,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_TIMEOUT,
     MAX_HISTORY_EXCHANGES,
     MAX_TRACKED_CONVERSATIONS,
+    REASONING_EFFORT_OPTIONS,
     SESSION_ID_HEADER,
     VOICE_SESSION_PREFIX,
 )
@@ -52,7 +56,7 @@ class HermesConversationEntity(conversation.ConversationEntity):
     """Forwards user utterances to the local Hermes bridge with history."""
 
     _attr_has_entity_name = True
-    _attr_name = "Hermes"
+    _attr_name = "Hermes Enhanced"
 
     def __init__(self, entry: ConfigEntry) -> None:
         self._entry = entry
@@ -93,6 +97,11 @@ class HermesConversationEntity(conversation.ConversationEntity):
         system_prompt = self._entry.options.get(
             CONF_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT
         )
+        reasoning_effort = str(
+            self._entry.options.get(CONF_REASONING_EFFORT, DEFAULT_REASONING_EFFORT)
+            or ""
+        ).strip().lower()
+        provider = str(self._entry.options.get(CONF_PROVIDER, "") or "").strip()
 
         conversation_id = user_input.conversation_id or ulid_util.ulid_now()
         history = self._get_history(conversation_id)
@@ -110,6 +119,10 @@ class HermesConversationEntity(conversation.ConversationEntity):
             "messages": messages,
             "stream": False,
         }
+        if provider:
+            payload["provider"] = provider
+        if reasoning_effort in REASONING_EFFORT_OPTIONS and reasoning_effort:
+            payload["model_options"] = {"reasoning_effort": reasoning_effort}
 
         headers = {"Content-Type": "application/json"}
         if api_key:
