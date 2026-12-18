@@ -199,24 +199,26 @@ sudo loginctl enable-linger $USER
 ### Install via HACS
 
 1. HACS → ⋮ (three-dot menu) → **Custom repositories**
-2. URL: `https://github.com/sj-unit72/hass-hermes`
+2. URL: `https://github.com/jgcrowder/hass-hermes-enhanced`
 3. Category: **Integration** → **Add**
-4. Find "Hermes Conversation" in the HACS list, install, then **restart Home Assistant**.
+4. Find "Hermes Conversation Enhanced" in the HACS list, install, then **restart Home Assistant**.
 
 ### Manual install
 
-Copy `custom_components/hermes/` into `<HA config>/custom_components/hermes/` and restart Home Assistant.
+Copy `custom_components/hermes/` into `<HA config>/custom_components/hermes_conversation_enhanced/` and restart Home Assistant.
 
 ### Configure
 
-1. Settings → **Devices & services** → **Add Integration** → search "Hermes Conversation".
+1. Settings → **Devices & services** → **Add Integration** → search "Hermes Conversation Enhanced".
 2. Fill in:
 
 | Field | Default | Notes |
 |---|---|---|
 | Bridge URL | `http://192.168.1.100:8645` | Replace with the IP of the machine running the bridge |
 | API key (optional) | (empty) | Only needed if the bridge requires auth. Sent as an `Authorization: Bearer` header on every request |
-| Model | `hermes-agent` | Sent in the OpenAI request body |
+| Provider (optional) | (empty) | Only needed if you want to choose a model that's different than your default Hermes model. Specify your provider here such as 'opencode-go' or leave blank. |
+| Reasoning effort (optional) | (empty) | Only needed if you want to specify a reasoning/thinking level that's different than your default reasoning level in Hermes.
+| Model | `hermes-agent` | Allows you to specify a model that's different than your default Hermes model. Leave blank or specify 'hermes-agent' to use your default Hermes model. |
 | Timeout (s) | `60` | Raise to 90+ if Hermes runs heavy tool chains |
 | System prompt | (default supplied) | Editable later via the integration's options |
 
@@ -241,7 +243,9 @@ Test the typed path first — it isolates the integration from voice-pipeline be
 
 Settings → Devices & services → Hermes Conversation → **Configure** to tweak:
 
-- **Model** — usually leave `hermes-agent`.
+- **Model** — leave blank or use `hermes-agent` to use your default Hermes model. Otherwise specify a specific model to use.
+- **Provider** - leave blank for specify your provider (e.g. opencode-go) if you plan to change the model.
+- **Reasoning effort** - leave blank to use your default Hermes reasoning/thinking level or choose one of the options.
 - **API key** — only for bridges that require auth; leave empty otherwise.
 - **Timeout** — raise if you see "Hermes took too long to respond."
 - **System prompt** — change personality / output guidance.
